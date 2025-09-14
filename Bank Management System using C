@@ -1,0 +1,248 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <conio.h> // For getch()
+#include <windows.h> // For gotoxy()
+// STRUCTURE DEFINITIONS
+struct User {
+char username[50];
+int date, month, year;
+char phone[15];
+char aadhaar[20];
+char fname[20];
+char lname[20];
+char father[20];
+char mother[20];
+char address[50];
+char accountType[20];
+};
+struct Transaction {
+char receiver[50];
+char sender[50];
+long int amount;
+};
+// FUNCTION DECLARATIONS
+void gotoxy(int x, int y);
+void showMainMenu();
+void createAccount();
+void accountCreated();
+void login();
+void loginSuccess();
+void userDashboard(char username[]);
+void transferMoney();
+void checkBalance(char username[]);
+void logout();
+// GOTXY FUNCTION
+void gotoxy(int x, int y) {
+COORD c;
+c.X = x;
+c.Y = y;
+SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), c);
+}
+// MAIN FUNCTION
+int main() {
+int choice;
+showMainMenu();
+printf("\nENTER YOUR CHOICE: ");
+scanf("%d", &choice);
+switch (choice) {
+case 1: system("cls"); createAccount(); break;
+case 2: login(); break;
+case 3: exit(0);
+default: printf("\nInvalid choice! Please try again.\n");
+}
+return 0;
+}
+// MAIN MENU FUNCTION
+void showMainMenu() {
+system("cls");
+gotoxy(20, 3);
+printf("WELCOME TO BANK ACCOUNT SYSTEM\n");
+gotoxy(25, 5);
+printf("DEVELOPER - Naman Kumar\n");
+gotoxy(20, 8);
+printf("1. CREATE A BANK ACCOUNT\n");
+gotoxy(20, 10);
+printf("2. LOGIN (EXISTING USER)\n");
+gotoxy(20, 12);
+printf("3. EXIT\n");
+}
+// CREATE ACCOUNT FUNCTION
+void createAccount() {
+struct User user;
+FILE *fp;
+char password[50], ch;
+int i;
+fp = fopen("username.txt", "ab");
+if (!fp) {
+printf("Error: Could not open file!\n");
+return;
+}
+printf("\n=== CREATE NEW ACCOUNT ===\n");
+printf("FIRST NAME: "); scanf("%s", user.fname);
+printf("LAST NAME: "); scanf("%s", user.lname);
+printf("FATHER'S NAME: "); scanf("%s", user.father);
+printf("MOTHER'S NAME: "); scanf("%s", user.mother);
+printf("ADDRESS: "); scanf("%s", user.address);
+printf("ACCOUNT TYPE: "); scanf("%s", user.accountType);
+printf("DATE OF BIRTH (DD MM YYYY): ");
+scanf("%d %d %d", &user.date, &user.month, &user.year);
+printf("AADHAAR NUMBER: "); scanf("%s", user.aadhaar);
+printf("PHONE NUMBER: "); scanf("%s", user.phone);
+printf("USERNAME: "); scanf("%s", user.username);
+printf("PASSWORD: ");
+for (i = 0; i < 50; i++) {
+ch = getch();
+if (ch == 13) break; // Stop on Enter
+password[i] = ch;
+printf("*");
+}
+password[i] = '\0'; // Null terminate password
+fwrite(&user, sizeof(user), 1, fp);
+fclose(fp);
+accountCreated();
+}
+// AFTER ACCOUNT CREATED
+void accountCreated() {
+system("cls");
+printf("\nProcessing your data...");
+for (int i = 0; i < 200000000; i++); // small delay
+gotoxy(30, 10);
+printf("ACCOUNT CREATED SUCCESSFULLY!");
+printf("\nPress Enter to Login...");
+getch();
+login();
+}
+// LOGIN FUNCTION
+void login() {
+FILE *fp;
+struct User user;
+char username[50], password[50], ch;
+int found = 0, i;
+fp = fopen("username.txt", "rb");
+if (!fp) {
+printf("No accounts found. Please create an account first!\n");
+return;
+}
+system("cls");
+printf("=== LOGIN ===\n");
+printf("USERNAME: ");
+scanf("%s", username);
+printf("PASSWORD: ");
+for (i = 0; i < 50; i++) {
+ch = getch();
+if (ch == 13) break;
+password[i] = ch;
+printf("*");
+}
+password[i] = '\0';
+while (fread(&user, sizeof(user), 1, fp)) {
+if (strcmp(username, user.username) == 0) {
+found = 1;
+loginSuccess();
+userDashboard(username);
+break;
+}
+}
+if (!found) {
+printf("\nLogin failed! Username not found.\n");
+}
+fclose(fp);
+}
+// AFTER LOGIN SUCCESS
+void loginSuccess() {
+system("cls");
+printf("Fetching account details...\n");
+for (int i = 0; i < 200000; i++);
+gotoxy(30, 10);
+printf("LOGIN SUCCESSFUL!");
+printf("\nPress Enter to continue...");
+getch();
+}
+// USER DASHBOARD
+void userDashboard(char username[]) {
+int choice;
+system("cls");
+printf("=== WELCOME, %s ===\n", username);
+printf("1. CHECK BALANCE\n");
+printf("2. TRANSFER MONEY\n");
+printf("3. LOG OUT\n");
+printf("4. EXIT\n");
+printf("ENTER YOUR CHOICE: ");
+scanf("%d", &choice);
+switch (choice) {
+case 1: checkBalance(username); break;
+case 2: transferMoney(); break;
+case 3: logout(); login(); break;
+case 4: exit(0);
+default: printf("Invalid choice! Try again.");
+}
+}
+// MONEY TRANSFER FUNCTION
+void transferMoney() {
+struct Transaction t;
+FILE *fp, *fm;
+struct User user;
+char sender[50], receiver[50];
+fp = fopen("username.txt", "rb");
+fm = fopen("mon.txt", "ab");
+if (!fp || !fm) {
+printf("Error opening files!\n");
+return;
+}
+printf("\n=== TRANSFER MONEY ===\n");
+printf("FROM (your username): "); scanf("%s", sender);
+printf("TO (receiver username): "); scanf("%s", receiver);
+strcpy(t.sender, sender);
+strcpy(t.receiver, receiver);
+printf("ENTER AMOUNT: "); scanf("%ld", &t.amount);
+fwrite(&t, sizeof(t), 1, fm);
+printf("\nTransferring amount...\n");
+for (int i = 0; i < 70; i++) {
+printf("*");
+for (int j = 0; j < 1200000; j++);
+}
+printf("\nAMOUNT SUCCESSFULLY TRANSFERRED!");
+getch();
+fclose(fp);
+fclose(fm);
+userDashboard(sender);
+}
+// CHECK BALANCE FUNCTION
+void checkBalance(char username[]) {
+FILE *fm;
+struct Transaction t;
+int total = 0, i = 1;
+fm = fopen("mon.txt", "rb");
+if (!fm) {
+printf("\nNo transactions found!\n");
+return;
+}
+system("cls");
+printf("=== BALANCE DASHBOARD ===\n");
+printf("S No. | FROM USER | AMOUNT\n");
+printf("---------------------------------\n");
+while (fread(&t, sizeof(t), 1, fm)) {
+if (strcmp(username, t.receiver) == 0) {
+printf("%d. %s -> %ld\n", i, t.sender, t.amount);
+total += t.amount;
+i++;
+}
+}
+printf("\nTOTAL BALANCE: %d\n", total);
+fclose(fm);
+getch();
+userDashboard(username);
+}
+// LOGOUT FUNCTION
+void logout() {
+system("cls");
+printf("Logging out...");
+for (int i = 0; i < 10; i++) {
+printf(".");
+for (int j = 0; j < 25000000; j++);
+}
+printf("\nSigned out successfully!\n");
+printf("Press any key to continue...");
+getch();
+}
